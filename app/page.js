@@ -10,7 +10,7 @@ export default function OpsConsole() {
 
   const fetchEvents = async () => {
     try {
-      const res = await fetch('/api/webhook/lead');
+      const res = await fetch('/api/triage');
       if (res.ok) {
         const data = await res.json();
         setEvents(data.events || []);
@@ -28,7 +28,7 @@ export default function OpsConsole() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('/api/webhook/lead', {
+      const res = await fetch('/api/triage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
