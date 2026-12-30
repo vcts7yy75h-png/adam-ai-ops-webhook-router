@@ -9,9 +9,15 @@ export default function OpsConsole() {
   const [loading, setLoading] = useState(false);
 
   const fetchEvents = async () => {
-    const res = await fetch('/api/webhook/lead');
-    const data = await res.json();
-    setEvents(data.events || []);
+    try {
+      const res = await fetch('/api/webhook/lead');
+      if (res.ok) {
+        const data = await res.json();
+        setEvents(data.events || []);
+      }
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   useEffect(() => {
@@ -21,18 +27,26 @@ export default function OpsConsole() {
   const simulateWebhook = async (e) => {
     e.preventDefault();
     setLoading(true);
-    await fetch('/api/webhook/lead', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        source: 'Meta Ads -> GHL Webhook',
-        name,
-        campaign,
-        message
-      })
-    });
-    await fetchEvents();
-    setLoading(false);
+    try {
+      const res = await fetch('/api/webhook/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'Meta Ads -> GHL Webhook',
+          name,
+          campaign,
+          message
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.record) {
+          setEvents((prev) => [data.record, ...prev]);
+        }
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
